@@ -199,32 +199,38 @@ function setFooterReplies() {
 	let postNodes = document.querySelectorAll(".board-feed__column--hot .post-list .post")
 
 	let postMap = new Map()
-	let replyArray = []
-	let seen = {}
+	// let replyArray = []
+	// let seen = {}
 
 	postNodes.forEach(article => {
 		const postId = article.id
 		const postHindiId = article.dataset.hindiId
 
 		// if (!postMap.has(postId)) {
-		postMap.set(postId, [article, []]) //id, htmlelement, reply array
+		postMap.set(postId, [article, new Set()]) //id, htmlelement, reply array
 		// }
 
+		// article.querySelectorAll(".inpostLink").forEach(link => {
+		// 	if (seen[link.getAttribute("data-post-id")] != postId) {
+		// 		replyArray.push([link.getAttribute("data-post-id"), postId, postHindiId])
+		// 		seen[link.getAttribute("data-post-id")] = postId
+		// 	}
+		// })
+
 		article.querySelectorAll(".inpostLink").forEach(link => {
-			if (seen[link.getAttribute("data-post-id")] != postId) {
-				replyArray.push([link.getAttribute("data-post-id"), postId, postHindiId])
-				seen[link.getAttribute("data-post-id")] = postId
-			}
+			const replyto = link.getAttribute("data-post-id")
+			if(replyto == postId) return; //dont allow user to reference their own post
+			postMap.get(replyto)[1].add([postId, postHindiId])
 		})
 	})
 
-	for (let [replyTo, replyFrom, replyFromHindi] of replyArray) {
-		postMap.get(replyTo)[1].push([replyFrom, replyFromHindi])
-	}
+	// for (let [replyTo, replyFrom, replyFromHindi] of replyArray) {
+	// 	postMap.get(replyTo)[1].push([replyFrom, replyFromHindi])
+	// }
 
 	//add the links
 	for (let [postId, [postNode, repliesId]] of postMap) {
-		if (repliesId.length === 0) continue;
+		if (repliesId.size === 0) continue;
 
 		const footerElem = document.createElement("footer")
 		footerElem.classList.add("post__footer")
