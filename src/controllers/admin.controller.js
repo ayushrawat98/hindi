@@ -25,7 +25,7 @@ export const renderAdminBoards = async (req, res, next) => {
 }
 
 export const renderAdminPosts = async (req, res, next) => {
-	let result = instance.queries.getPosts.all(100)
+	let result = instance.queries.getPosts.all(500)
 	// console.log(result)
 	// console.log(instance.db.prepare("select * from files").all())
 	// console.log(instance.db.prepare("select * from ban").all())
