@@ -33,7 +33,7 @@ export const getBoardData = async (req, res, next) => {
 
 
 	return res.render('board.html', {
-		title: "हिन्दी प्रोजेक्ट",
+		title: requestedBoard.name +" - " + requestedBoard.title,
 		boards: boards,
 		board: requestedBoard,
 		newPosts: newPosts,
