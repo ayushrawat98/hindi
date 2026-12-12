@@ -1,6 +1,14 @@
 import nunjucks from 'nunjucks';
 import {  convertToHindiDate } from './common.js';
 
+const hindiNumberFormatter = new Intl.NumberFormat('hi-IN', { numberingSystem: 'deva', useGrouping: false })
+const greenTextRegex = /^&gt;(?!&gt;)(.*?)$/gm
+const replyLinkRegex = /&gt;&gt;([\u0966-\u096F]+)/gm
+// const urlRegex = /(https?:\/\/\S+)/iugm;
+		// let regex = /^>(?!>)(.*?)$/gm
+		// let regexTwo = />>(\d+)/gm
+const hindidigitregex = /[०-९]/g
+
 export function configNunjucks(app) {
 	const nunjucksEnv = nunjucks.configure("views", {
 		autoescape: true,
@@ -12,16 +20,11 @@ export function configNunjucks(app) {
 	nunjucksEnv.addFilter('indianDate', convertToHindiDate)
 
 	nunjucksEnv.addFilter('greenText', (str) => {
-		const greenTextRegex = /^&gt;(?!&gt;)(.*?)$/gm
-		const replyLinkRegex = /&gt;&gt;([\u0966-\u096F]+)/gm
-		// const urlRegex = /(https?:\/\/\S+)/iugm;
-		// let regex = /^>(?!>)(.*?)$/gm
-		// let regexTwo = />>(\d+)/gm
+		// if(!str.includes('&gt;')) return str;
 		return str
 			.replace(greenTextRegex, "<span class='greenText'>&gt;$1</span>")
 			.replace(replyLinkRegex, (match, num) => {
-
-				const englishNumber = num.replace(/[०-९]/g, d =>
+				const englishNumber = num.replace(hindidigitregex, d =>
 					'०१२३४५६७८९'.indexOf(d)
 				);
 
@@ -32,7 +35,7 @@ export function configNunjucks(app) {
 	})
 	
 	nunjucksEnv.addFilter('hindinumber', (num) => {
-		return new Intl.NumberFormat('hi-IN', { numberingSystem: 'deva', useGrouping: false }).format(num);
+		return hindiNumberFormatter.format(num);
 	})
 
 

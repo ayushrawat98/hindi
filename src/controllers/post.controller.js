@@ -18,8 +18,6 @@ export const patchPost = async (req, res, next) => {
 		result = instance.queries.lockPostById.run(req.params.id)
 	} else if (req.body.ban) {
 		result = banUser(req)
-	} else if (req.body.slap) {
-		result = slapUser(req)
 	}
 	return res.json(result)
 }
@@ -34,13 +32,13 @@ export const deletePost = async (req, res, next) => {
 	return res.json(result)
 }
 
-const slapUser = (req) => {
+const banUser = (req) => {
 	let id = req.params.id
 	let post = instance.queries.getPostById.get(Number(id))
 	const convertedPostIP = convertIpNew(post.ip)
 
 	const newBanDate = new Date();
-	newBanDate.setUTCHours(newBanDate.getUTCHours() + 1); //slap by hour
+	newBanDate.setUTCHours(newBanDate.getUTCHours() + Number(req.body.ban)); //slap by hour
 
 	let pastBan = instance.queries.getBanByIp.get(convertedPostIP)
 	let result = undefined
@@ -58,33 +56,33 @@ const slapUser = (req) => {
 	return { message: "Banned : " + convertedPostIP, ...result }
 }
 
-const banUser = (req) => {
-	let id = req.params.id
-	let post = instance.queries.getPostById.get(Number(id))
-	const convertedPostIP = convertIpNew(post.ip)
+// const banUser = (req) => {
+// 	let id = req.params.id
+// 	let post = instance.queries.getPostById.get(Number(id))
+// 	const convertedPostIP = convertIpNew(post.ip)
 
-	const newBanDate = new Date();
+// 	const newBanDate = new Date();
 
-	let pastBan = instance.queries.getBanByIp.get(convertedPostIP)
-	let result = undefined
-	if (pastBan) {
-		//if user is getting banned within 24 hours of last ban
-		// const lastBanTime = new Date(pastBan.current_ban_date).getTime()
-		// const currentTime = new Date().getTime()
-		// let ban_multiple = pastBan.ban_multiple
-		// if ((currentTime - lastBanTime) < 28800000) { // 8 hours
-			// ban_multiple += 1
-		// } else {
-			ban_multiple = 1
-		// }
-		newBanDate.setUTCDate(newBanDate.getUTCDate() + ban_multiple);
-		result = instance.queries.updateBanById.run(newBanDate.toISOString(), ban_multiple, convertedPostIP)
-	} else {
-		newBanDate.setUTCDate(newBanDate.getUTCDate() + 1);
-		result = instance.queries.createBan.run(convertedPostIP, newBanDate.toISOString())
-	}
-	return { message: "Banned : " + convertedPostIP, ...result }
-}
+// 	let pastBan = instance.queries.getBanByIp.get(convertedPostIP)
+// 	let result = undefined
+// 	if (pastBan) {
+// 		//if user is getting banned within 24 hours of last ban
+// 		// const lastBanTime = new Date(pastBan.current_ban_date).getTime()
+// 		// const currentTime = new Date().getTime()
+// 		// let ban_multiple = pastBan.ban_multiple
+// 		// if ((currentTime - lastBanTime) < 28800000) { // 8 hours
+// 			// ban_multiple += 1
+// 		// } else {
+// 			ban_multiple = 1
+// 		// }
+// 		newBanDate.setUTCDate(newBanDate.getUTCDate() + ban_multiple);
+// 		result = instance.queries.updateBanById.run(newBanDate.toISOString(), ban_multiple, convertedPostIP)
+// 	} else {
+// 		newBanDate.setUTCDate(newBanDate.getUTCDate() + 1);
+// 		result = instance.queries.createBan.run(convertedPostIP, newBanDate.toISOString())
+// 	}
+// 	return { message: "Banned : " + convertedPostIP, ...result }
+// }
 
 const deletePostByUser = (req) => {
 	const id = req.params.id

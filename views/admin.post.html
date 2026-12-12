@@ -124,7 +124,7 @@
 	document.querySelectorAll(".ban").forEach(btn => {
 		btn.addEventListener("click", (e) => {
 			if(confirm("ban user")){
-				patchPost("/posts/" + btn.dataset.id , {ban : 1})
+				patchPost("/posts/" + btn.dataset.id , {ban : 24})
 			}
 		})
 	})
@@ -132,7 +132,7 @@
 	document.querySelectorAll(".slap").forEach(btn => {
 		btn.addEventListener("click", (e) => {
 			if(confirm("slap user")){
-				patchPost("/posts/" + btn.dataset.id , {slap : 1})
+				patchPost("/posts/" + btn.dataset.id , {ban : 1})
 			}
 		})
 	})

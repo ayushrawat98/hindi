@@ -4,6 +4,7 @@ import { __dirname } from "../path.js";
 import path from "path";
 import fs from "fs/promises"
 import cookieParser from "cookie-parser";
+import zlib from "node:zlib";
 
 import { route as RenderRoute } from "./routes/render.route.js";
 import { route as BoardRoute } from "./routes/board.route.js";
@@ -12,6 +13,13 @@ import { route as AdminRoute } from "./routes/admin.route.js";
 import { route as FileRoute } from "./routes/file.route.js";
 
 const app = express()
+
+app.disable('x-powered-by')
+
+app.set("etag", (body, encoding) => {
+	const buf = Buffer.isBuffer(body) ? body : Buffer.from(body, encoding)
+	return `W/"${buf.length.toString(16)}-${zlib.crc32(buf).toString(16)}"`
+})
 
 app.use(cookieParser());
 
