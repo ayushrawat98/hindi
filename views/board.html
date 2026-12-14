@@ -29,7 +29,12 @@
 		<h1 class="boardname">{{ board.title }}</h1>
 		
 		<div class="post-list">
-			<button class="newPostButton">[नई प्रविष्टि बनाएँ]</button>
+			
+			<div style="text-align: center;">
+				<button class="newPostButton">[नई प्रविष्टि बनाएँ]</button>
+				<a href="/{{ board.name }}/catalog">[सूची]</a>
+			</div>
+			
 			<div class="newPostWindow hidden">
 				<form method="post" enctype="multipart/form-data" id="uploadForm">
 

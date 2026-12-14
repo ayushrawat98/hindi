@@ -1,5 +1,5 @@
 import express from 'express';
-import {  getBoardData, getThreadData, renderHome, setBoardData, setThreadData} from "../controllers/render.controller.js"
+import {  getBoardData, getThreadData, getCatalogData, renderHome, setBoardData, setThreadData} from "../controllers/render.controller.js"
 import { burstLimiter, quotaLimiter, threadLimiter } from '../libraries/ratelimit.js';
 import upload from '../libraries/multer.js';
 import { trimBody } from '../libraries/sanitize.js';
@@ -13,7 +13,11 @@ route.get('/', renderHome)
 
 route.get('/:board', getBoardData)
 
-route.post('/:board', threadLimiter, torIpBlocker, checkBan, upload.single("file"), trimBody, generateTripcode, setBoardData)
+route.get('/:board/catalog', getCatalogData)
+
+route.post(['/:board', '/:board/catalog'], threadLimiter, torIpBlocker, checkBan, upload.single("file"), trimBody, generateTripcode, setBoardData)
+
+// route.post('/:board', threadLimiter, torIpBlocker, checkBan, upload.single("file"), trimBody, generateTripcode, setBoardData)
 
 route.get('/:board/thread/:threadId', getThreadData)
 

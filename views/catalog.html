@@ -1,0 +1,130 @@
+{% extends "skeleton.html" %}
+{% import "common.html" as macros %}
+
+{% block head %}
+<title>{{title}}</title>
+<script src="/static/common.js" defer></script>
+<style>
+	.catalog {
+		width: 100%;
+		max-width: 72rem;
+		margin: auto;
+	}
+
+	.catalog__nav {
+		padding: 0.4rem;
+	}
+
+	.catalog__main {
+		padding: 0.5rem;
+	}
+
+	.catalog__grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+		gap: 1rem;
+		padding : 0.5rem;
+	}
+
+	.catalog__item {
+		text-align: center;
+		overflow: hidden;
+		word-break: break-word;
+	}
+
+	.catalog__item a {
+		text-decoration: none;
+		color: inherit;
+		display: block;
+	}
+
+	.catalog__thumb {
+		width: 125px;
+		max-height: 125px;
+		object-fit: contain;
+	}
+
+	.catalog__stats {
+		font-size: 0.8em;
+		opacity: 0.7;
+	}
+
+	.catalog__title {
+		font-weight: 600;
+		margin: 0.25rem 0;
+		max-height: 6em;
+   		overflow: hidden;
+	}
+
+	.catalog__content {
+		font-size: 0.9em;
+		max-height: 6em;
+		overflow: hidden;
+	}
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="catalog">
+
+	<header class="catalog__nav">
+		{{ macros.navigation(boards) }}
+	</header>
+
+	<div class="catalog__main">
+		<h1 class="boardname">{{ board.title }} - सूची</h1>
+		<p style="text-align: center;">
+			<a href="/{{ board.name }}">[बोर्ड पर लौटें]</a>
+			<button class="newPostButton">[नई प्रविष्टि बनाएँ]</button>
+		</p>
+		<div class="newPostWindow hidden">
+			<form method="post" enctype="multipart/form-data" id="uploadForm">
+
+				<input type="text" id="name" name="name" placeholder="नाम (आवश्यक नहीं)" maxlength="40" autocomplete="off"/>
+				<input type="text" id="title" name="title" placeholder="शीर्षक (आवश्यक नहीं)" maxlength="50" />
+				<textarea rows="8" cols="40" placeholder="अपनी बात यहाँ हिंदी में लिखें..." id="content"
+					name="content" minlength="1" maxlength="1000" autocomplete="off" required></textarea>
+				<span class="fileName"></span>
+				<input type="file" name="file" id="file" accept=".jpg,.jpeg,.png,.gif,.webp,.mp4,.webm" required
+					hidden>
+				<div class="formbtn">
+					<button type="button" class="fileButton formbtn-pad">संचिका</button>
+					<button type="reset" class="formbtn-pad">पूर्वावस्था</button>
+					<button type="submit" class="formbtn-pad">भेजें</button>
+				</div>
+				<progress id="progressBar" max="100" value="0" hidden></progress>
+				<p id="status"></p>
+			</form>
+		</div>
+
+		<div class="catalog__grid">
+			{% for thread in threads %}
+			<div class="catalog__item post">
+				<a href="/{{ thread.board_name }}/thread/{{ thread.id }}">
+					{% if thread.file_path %}
+					{% if thread.file_status == 'pending' %}
+					<img class="catalog__thumb" src="/static/processing.webp" alt="File is processing" />
+					{% elif thread.file_status == 'failed' or thread.file_status == 'deleted' or thread.file_status == 'orphan' %}
+					<img class="catalog__thumb" src="/static/deleted.webp" alt="File deleted" />
+					{% elif "video" in thread.file_type %}
+					<img class="catalog__thumb" loading="lazy" src="/public/thumbnails/{{ thread.file_path | safeFileName }}.webp" alt="{{ thread.file_path }}" />
+					{% else %}
+					<img class="catalog__thumb" loading="lazy" src="/public/thumbnails/{{ thread.file_path | safeFileName }}" alt="{{ thread.file_path }}" />
+					{% endif %}
+					{% endif %}
+					<div class="catalog__stats">
+						{{ thread.replies | hindinumber }} {% if thread.replies <= 1 %}टिप्पणी{% else %}टिप्पणियाँ{% endif %}
+						{% if thread.pinned %}&middot; {{ macros.pin() }}{% endif %}
+						{% if thread.locked %}&middot; {{ macros.lock() }}{% endif %}
+					</div>
+					{% if thread.title %}<div class="catalog__title">{{ thread.title }}</div>{% endif %}
+					{% if thread.content %}<div class="catalog__content">{{ thread.content | greenText | safe }}</div>{% endif %}
+				</a>
+			</div>
+			{% else %}
+			<p>कोई चर्चा नहीं है।</p>
+			{% endfor %}
+		</div>
+	</div>
+</div>
+{% endblock %}

@@ -33,11 +33,32 @@ export const getBoardData = async (req, res, next) => {
 
 
 	return res.render('board.html', {
-		title: requestedBoard.name +" - " + requestedBoard.title,
+		title: requestedBoard.name,
 		boards: boards,
 		board: requestedBoard,
 		newPosts: newPosts,
 		hotPosts: hotPosts
+	});
+}
+
+
+export const getCatalogData = async (req, res, next) => {
+
+	const boards = instance.queries.getBoards.all()
+
+	const requestedBoard = boards.find(obj => obj.name === req.params.board)
+
+	if (!requestedBoard) {
+		return res.send("बोर्ड अस्तित्व में नहीं है।")
+	}
+
+	const threads = instance.queries.getBoardDataLeft.all(requestedBoard.id, MAX_THREAD_COUNT);
+
+	return res.render('catalog.html', {
+		title: requestedBoard.name + " - catalog",
+		boards: boards,
+		board: requestedBoard,
+		threads: threads
 	});
 }
 
