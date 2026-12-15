@@ -42,22 +42,23 @@
 		width: 125px;
 		max-height: 125px;
 		object-fit: contain;
+		    border-radius: 6px;
+    cursor: pointer;
+    filter: grayscale(10%) brightness(0.9);
 	}
 
 	.catalog__stats {
-		font-size: 0.8em;
-		opacity: 0.7;
+		color: light-dark(var(--ignore), var(--ignore-dark));
+    font-size: 0.9rem;
 	}
 
 	.catalog__title {
-		font-weight: 600;
 		margin: 0.25rem 0;
 		max-height: 6em;
    		overflow: hidden;
 	}
 
 	.catalog__content {
-		font-size: 0.9em;
 		max-height: 6em;
 		overflow: hidden;
 	}
@@ -72,7 +73,7 @@
 	</header>
 
 	<div class="catalog__main">
-		<h1 class="boardname">{{ board.title }} - सूची</h1>
+		<h1 class="boardname">{{ board.title }}</h1>
 		<p style="text-align: center;">
 			<a href="/{{ board.name }}">[बोर्ड पर लौटें]</a>
 			<button class="newPostButton">[नई प्रविष्टि बनाएँ]</button>
@@ -99,28 +100,28 @@
 
 		<div class="catalog__grid">
 			{% for thread in threads %}
-			<div class="catalog__item post">
+			<article class="catalog__item post post--hover">
 				<a href="/{{ thread.board_name }}/thread/{{ thread.id }}">
 					{% if thread.file_path %}
 					{% if thread.file_status == 'pending' %}
-					<img class="catalog__thumb" src="/static/processing.webp" alt="File is processing" />
+					<img class="catalog__thumb thumbnail-js" width="125" data-src="/static/processing.webp" alt="File is processing" />
 					{% elif thread.file_status == 'failed' or thread.file_status == 'deleted' or thread.file_status == 'orphan' %}
-					<img class="catalog__thumb" src="/static/deleted.webp" alt="File deleted" />
+					<img class="catalog__thumb thumbnail-js" width="125" data-src="/static/deleted.webp" alt="File deleted" />
 					{% elif "video" in thread.file_type %}
-					<img class="catalog__thumb" loading="lazy" src="/public/thumbnails/{{ thread.file_path | safeFileName }}.webp" alt="{{ thread.file_path }}" />
+					<img class="catalog__thumb thumbnail-js" height="{{thread.file_height}}" width="{{thread.file_width}}"  data-src="/public/thumbnails/{{ thread.file_path | safeFileName }}.webp" alt="{{ thread.file_path }}" />
 					{% else %}
-					<img class="catalog__thumb" loading="lazy" src="/public/thumbnails/{{ thread.file_path | safeFileName }}" alt="{{ thread.file_path }}" />
+					<img class="catalog__thumb thumbnail-js" height="{{thread.file_height}}" width="{{thread.file_width}}" data-src="/public/thumbnails/{{ thread.file_path | safeFileName }}" alt="{{ thread.file_path }}" />
 					{% endif %}
 					{% endif %}
-					<div class="catalog__stats">
+					<div class="catalog__stats ">
 						{{ thread.replies | hindinumber }} {% if thread.replies <= 1 %}टिप्पणी{% else %}टिप्पणियाँ{% endif %}
 						{% if thread.pinned %}&middot; {{ macros.pin() }}{% endif %}
 						{% if thread.locked %}&middot; {{ macros.lock() }}{% endif %}
 					</div>
-					{% if thread.title %}<div class="catalog__title">{{ thread.title }}</div>{% endif %}
-					{% if thread.content %}<div class="catalog__content">{{ thread.content | greenText | safe }}</div>{% endif %}
+					{% if thread.title %}<h3 class="catalog__title post__title">{{ thread.title }}</h3>{% endif %}
+					{% if thread.content %}<p class="catalog__content post__content">{{ thread.content | greenText | safe }}</p>{% endif %}
 				</a>
-			</div>
+			</article>
 			{% else %}
 			<p>कोई चर्चा नहीं है।</p>
 			{% endfor %}

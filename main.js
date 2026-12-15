@@ -1,4 +1,4 @@
-// import "./env.js" //comment out for production 
+import "./env.js" //comment out for production 
 import "./createFolders.js"
 import "./models/db.js"
 import app from "./src/app.js";

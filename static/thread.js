@@ -220,7 +220,10 @@ function setFooterReplies() {
 		article.querySelectorAll(".inpostLink").forEach(link => {
 			const replyto = link.getAttribute("data-post-id")
 			if(replyto == postId) return; //dont allow user to reference their own post
-			postMap.get(replyto)[1].add([postId, postHindiId])
+			let post = postMap.get(replyto)
+			if(post){ //handle post number not present in current thread
+				post[1].add([postId, postHindiId])
+			}	
 		})
 	})
 
