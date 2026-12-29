@@ -20,7 +20,7 @@ export const quotaLimiter = rateLimit({
 
 export const threadLimiter = rateLimit({
     windowMs: 5 * minute, // 5 minutes
-    max: 1,         // Statistically safe for human jitter
+    max: 2,         // Statistically safe for human jitter
     message: {message : "५ मिनट में अधिकतम १ थ्रेड की अनुमति है।"}
 });
 

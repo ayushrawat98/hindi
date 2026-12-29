@@ -26,7 +26,7 @@ export const trimBody = (req, res, next) => {
 	return next()
 }
 
-const hindiPostRegex = /^[\p{Script=Devanagari}\s\p{P}\p{S}\u0966-\u096F\p{Extended_Pictographic}\u200D\uFE0F]+$/u;
+const hindiPostRegex = /^[\p{Script=Devanagari}\s\p{P}\p{S}\u0966-\u096F\p{Extended_Pictographic}\u200D\uFE0F0-9]+$/u;
 const urlRegex = /^https?:\/\/\S+$/iu;
 
 export const hindiCheck = (req, res, next) => {
@@ -40,10 +40,15 @@ export const hindiCheck = (req, res, next) => {
 		const value = req.body[field.e]
 		if(!value || !value.trim()) continue;
 		const words = value.split(/\s+/)
+		let notHindiCount = 0
 		for(const word of words) {
 			if(word && (!hindiPostRegex.test(word) || urlRegex.test(word))){
-				throw new AppError(400,`${field.h} हिन्दी में लिखिए।`, true)
+				notHindiCount++
 			}
+		}
+		// console.log((notHindiCount/words.length))
+		if( (notHindiCount/words.length) >= 0.5) {
+			throw new AppError(400,`${field.h} हिन्दी में लिखिए।`, true)
 		}
 	}
 	
